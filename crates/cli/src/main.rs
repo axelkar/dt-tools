@@ -70,6 +70,8 @@ struct WorkspaceArgs {
 
 #[derive(Subcommand, Debug)]
 enum Command {
+    /// Decompile a flattened devicetree blob to DTS on stdout
+    DtbToDts { file: Utf8PathBuf },
     /// Parse a DTS file and show lex/parse errors
     Parse { file: Utf8PathBuf },
     /// Lower a DTS file to MIR and show diagnostics
@@ -181,6 +183,12 @@ fn main() -> Result<()> {
     init_tracing(&cli)?;
 
     match cli.command {
+        Command::DtbToDts { file } => {
+            let blob = std::fs::read(&file).wrap_err_with(|| format!("Failed to read {file}"))?;
+            let source = dt_tools_lowering::dts::from_dtb(&blob)
+                .wrap_err_with(|| format!("Failed to decompile {file}"))?;
+            std::io::stdout().lock().write_all(source.as_bytes())?;
+        }
         Command::Parse { file } => cmd_parse(&file)?,
         Command::Mir { workspace, file } => {
             let workspace = load_workspace(workspace)?;
