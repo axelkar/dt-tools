@@ -10,6 +10,7 @@ mod check_mir_post;
 pub mod codespan_reporting;
 pub mod db;
 mod diag;
+pub mod dts;
 mod expr_eval;
 mod extra_num_traits;
 pub mod file;

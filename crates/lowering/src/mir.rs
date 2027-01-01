@@ -155,10 +155,18 @@ impl Mir {
     ///
     /// Note that the order is reversed.
     pub fn iter_live_defs_under(&self, path_base: &str) -> impl Iterator<Item = &MirDefinition> {
+        Self::live_definitions(&self.definitions, path_base)
+    }
+
+    // An unresolved overlay fragment has its own root and definition history.
+    pub(crate) fn live_definitions<'a>(
+        definitions: &'a [MirDefinition],
+        path_base: &str,
+    ) -> impl Iterator<Item = &'a MirDefinition> {
         let mut overwritten = FxHashSet::<&str>::default();
         let mut deleted = FxHashSet::<&str>::default();
 
-        self.definitions
+        definitions
             .iter()
             .rev()
             .take_while(|def| {

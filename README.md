@@ -13,6 +13,23 @@
   + Comparing DTS or DTB files
   + Comparing Android `dt` and `dtbo` partitions with `/sys/firmware/fdt`
 
+## Generating DTS
+
+```sh
+dt-tools dtb-to-dts board.dtb > board.dts
+```
+
+This reads a version 16 or 17 flattened devicetree, including the memory
+reservation map. It does not require an external `dtc`. A DTB stores property
+bytes, not the original types: the command prints non-empty printable string
+lists first, then whole 32-bit cells, otherwise a byte string. A property with
+no data is a flag. This preserves the data, not labels, macros, the boot CPU
+header field or the original binary layout.
+
+When working from DTS, use `Mir::to_dts()` in `dt-tools-lowering` instead.
+It renders the effective tree with the original value kinds, cell widths,
+labels and phandle references rather than guessing them from bytes.
+
 ## Screenshots
 
 ![Syntax error resiliency showcase in Neovim](screenshots/syntax_error_showcase.dts.png)
